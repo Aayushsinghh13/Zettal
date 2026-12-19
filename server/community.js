@@ -69,6 +69,16 @@ module.exports = (io) => {
         'Practice the hardest step alone and write down two questions.',
         'Show your project in your next session and ask for a review.',
       ].join('\n');
+      if (req.body.provider === 'gemini') {
+        if (req.body.consent !== true) return res.status(400).json({message:'Confirm eligibility and opt in first.'});
+        const level = ['Beginner','Intermediate','Advanced'].includes(req.body.level) ? req.body.level : 'Beginner';
+        const minutes = [15,30,60].includes(req.body.minutes) ? req.body.minutes : 30;
+        try {
+          const plan = await require('./learningPlan').generatePlan(skill,level,minutes);
+          if (plan) return res.json({plan, ai:true, provider:'gemini'});
+        } catch (err) { console.warn('Plan generation unavailable', err.name); }
+        return res.json({plan:fallback,ai:false,unavailable:true});
+      }
       if (process.env.LOCAL_PLAN_MODEL) {
         try {
           const response = await fetch('http://127.0.0.1:11434/api/generate', {

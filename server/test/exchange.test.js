@@ -57,7 +57,7 @@ test('real exchange on an isolated local replica set', { timeout: 60000 }, async
     PORT: String(port + 1),
     DB_URL: url,
     JWT_SECRET: randomUUID(),
-    LOCAL_PLAN_MODEL: '',
+    LOCAL_PLAN_MODEL: '', GEMINI_API_KEY:'', GOOGLE_CLIENT_ID:'test-client',
   });
   const root = 'http://127.0.0.1:' + (port + 1);
   for (let i = 0; i < 80; i++) {
@@ -91,6 +91,11 @@ test('real exchange on an isolated local replica set', { timeout: 60000 }, async
   const a = await register('Maya'),
     b = await register('Leo'),
     c = await register('Dev');
+  await request(null,'auth/google',{token:'invalid'},401);
+  await request(a,'community/plan',{skill:'Spanish',provider:'gemini'},400);
+  const offline = await request(a,'community/plan',{skill:'Spanish',provider:'gemini',consent:true});
+  assert.equal(offline.ai,false);
+  assert.equal(offline.unavailable,true);
   const l = await request(b, 'skills', {
     skillName: 'C++',
     category: 'Programming',

@@ -76,7 +76,7 @@ exports.login = async (req, res) => {
     const { email, password } = req.body;
 
     const user = await User.findOne({ email });
-    if (!user) {
+    if (!user || !user.password) {
       return res.status(400).json({ error: 'Invalid email or password.' });
     }
 
@@ -109,12 +109,19 @@ exports.googleAuth = async (req, res) => {
   try {
     if (!process.env.GOOGLE_CLIENT_ID) return res.sendStatus(503);
     const { token } = req.body;
-    const ticket = await client.verifyIdToken({ idToken: token, audience: process.env.GOOGLE_CLIENT_ID });
+    if (typeof token !== 'string' || !token) return res.sendStatus(400);
+    const ticket = await client.verifyIdToken({ idToken: token, audience: process.env.GOOGLE_CLIENT_ID }).catch(()=>null);
+    if (!ticket) return res.status(401).json({error:'Google sign-in could not be verified.'});
     const payload = ticket.getPayload();
     if (!payload.email_verified) return res.sendStatus(403);
     const { sub, email, name, picture } = payload;
 
-    let user = await User.findOne({ email });
+    let user = await User.findOne({googleId:sub});
+    if (!user) user = await User.findOne({ email });
+    if (user?.googleId && user.googleId !== sub) return res.sendStatus(409);
+    if (user && !user.googleId && !payload.hd && !email.endsWith('@gmail.com')) {
+      return res.status(409).json({error:'Please use your existing password to sign in.'});
+    }
     if (!user) {
       user = await User.create({ name, email, googleId: sub, avatar: picture });
     } else if (!user.googleId) {

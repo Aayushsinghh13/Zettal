@@ -24,6 +24,8 @@ export default function Dashboard() {
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(Date.now);
+  const [useAI,setUseAI] = useState(false);
+  const [planning,setPlanning] = useState(false);
   const [plan, setPlan] = useState(null);
   const [tab, setTab] = useState('Overview');
   async function refresh() {
@@ -209,16 +211,23 @@ export default function Dashboard() {
                 <form
                   onSubmit={async (e) => {
                     e.preventDefault();
-                    setBusy(true);
+                    const fields = new FormData(e.currentTarget);
+                    setPlanning(true);
+                    setPlan(null);
+                    setNotice('');
                     try {
-                      setPlan(
-                        (await api.post('/community/plan', { skill: e.currentTarget.skill.value }))
-                          .data,
-                      );
-                    } catch {
-                      setNotice('Unable to prepare a plan. Please try again later.');
+                      const response = await api.post('/community/plan', {
+                        skill: fields.get('skill'),
+                        provider: useAI ? 'gemini' : 'guide',
+                        consent: fields.has('consent'),
+                        level: fields.get('level'),
+                        minutes: Number(fields.get('minutes'))
+                      });
+                      setPlan(response.data);
+                    } catch (err) {
+                      setNotice(err.response?.status===429 ? 'Too many requests. Wait a minute and try again.' : 'Unable to prepare a plan. Please try again later.');
                     } finally {
-                      setBusy(false);
+                      setPlanning(false);
                     }
                   }}
                 >
@@ -230,11 +239,27 @@ export default function Dashboard() {
                     defaultValue={wanted[0]}
                     required
                   />
-                  <button className="btn-ghost mt-2">Create a plan</button>
+                  <label className="block mt-4 font-semibold">
+                    <input type="checkbox" checked={useAI} disabled={planning} onChange={e=>{setUseAI(e.target.checked);setPlan(null);}}/> Personalize with Gemini AI
+                  </label>
+                  {useAI && <div className="space-y-3 my-3">
+                    <div className="flex gap-2">
+                      <select aria-label="Experience level" name="level" className="input">
+                        <option>Beginner</option><option>Intermediate</option><option>Advanced</option>
+                      </select>
+                      <select aria-label="Session duration" name="minutes" defaultValue="30" className="input">
+                        {[15,30,60].map(n=><option key={n} value={n}>{n} min</option>)}
+                      </select>
+                    </div>
+                    <p>Google receives the skill, level and duration and may use them to improve its products. Leave out private details. <a className="underline" href="/privacy.html" target="_blank" rel="noreferrer">Privacy</a></p>
+                    <label className="block text-sm"><input required type="checkbox" name="consent"/> I’m 18 or older, agree to this sharing and am in a <a className="underline" href="https://ai.google.dev/gemini-api/docs/available-regions" target="_blank" rel="noreferrer">supported region</a> outside the EEA, UK and Switzerland.</label>
+                  </div>}
+                  <button disabled={planning} className="btn-primary mt-3">{planning?'Preparing your plan…':useAI?'Generate AI plan':'Create a plan'}</button>
                 </form>
                 {plan && (
                   <>
-                    <strong>{plan.ai ? 'Local AI suggestions' : 'Practice guide'}</strong>
+                    {plan.unavailable && <p role="status">Gemini is unavailable. Here’s a practice guide instead.</p>}
+                    <strong>{plan.provider==='gemini'?'Gemini AI · 4 sessions':plan.ai ? 'Local AI suggestions' : 'Practice guide'}</strong>
                     <p className="whitespace-pre-line">{plan.plan}</p>
                   </>
                 )}

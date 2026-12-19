@@ -57,6 +57,10 @@ flowchart LR
   A <-->|WebRTC media| E[Partner browser]
 ```
 
+## Optional AI plans
+
+Set GEMINI_API_KEY only in the server environment. GEMINI_MODEL defaults to gemini-3.1-flash-lite. Members must opt in and confirm eligibility before the server sends a skill, level and duration. The response labels generated plans and distinguishes fallback guides. Review regional, audience and data-use requirements before changing providers or eligibility.
+
 ## Checks
 
 ```sh

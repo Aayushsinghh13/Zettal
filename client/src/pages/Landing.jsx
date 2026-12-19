@@ -58,6 +58,6 @@ export default function Landing(){
       </div></section>
       <SkillShowcase/>
     </main>
-    <footer className="wrap"><Link className="wordmark" to="/"><ArrowLeftRight/>Zettal</Link><Link to="/browse">Explore skills ↗</Link></footer>
+    <footer className="wrap"><Link className="wordmark" to="/"><ArrowLeftRight/>Zettal</Link><a href="/privacy.html">Privacy</a><Link to="/browse">Explore skills ↗</Link></footer>
   </div>
 }
