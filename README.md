@@ -40,6 +40,12 @@ Run `npm start --prefix server` and `npm run dev --prefix client` in separate te
 - Optional AI plans use a locally running Ollama model. Set `LOCAL_PLAN_MODEL` on the server to an installed model name. The server sends the skill to the loopback generation endpoint on port 11434. A labeled practice guide is available without a model.
 - Deploy the frontend with a fallback to index.html for client routes. Use HTTPS for camera and microphone access and proxy Socket.IO alongside the API. Deploy both halves together because sockets require a token.
 
+## Production deployment
+
+[Set up the Render service](https://dashboard.render.com/blueprint/new?repo=https://github.com/Aayushsinghh13/Zettal) with the included render.yaml. Supply DB_URL through the host's secret settings using a dedicated database user and a transaction-capable MongoDB database. Allow database connections from the service's outbound addresses. Keep all credentials out of Git.
+
+The production server serves client/dist and handles React routes, /api and Socket.IO on one origin. Leave VITE_SERVER_URL unset for this setup. If using separate hosts, set CLIENT_ORIGIN on the server to the exact frontend origin. Check /healthz for database readiness. Email login works without Google settings.
+
 ## Architecture
 
 ```mermaid

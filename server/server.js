@@ -11,6 +11,13 @@ const Match = require('./models/Match');     // needed to authorize socket users
 const User = require('./models/User');       // needed to push notifications
 
 const app = express();
+const path = require('node:path');
+const production = process.env.NODE_ENV === 'production';
+if (!process.env.DB_URL || !process.env.JWT_SECRET) {
+  throw new Error('DB_URL and JWT_SECRET must be configured');
+}
+if (process.env.RENDER === 'true') app.set('trust proxy', 1);
+const allowedOrigin = process.env.CLIENT_ORIGIN || (production ? false : '*');
 
 // -----------------------------------------------------------------
 // Why create an HTTP server manually?
@@ -22,14 +29,14 @@ const server = http.createServer(app);
 
 const io = new Server(server, {
   cors: {
-    origin: '*', // In production, replace with your frontend URL
+    origin: allowedOrigin,
     methods: ['GET', 'POST']
   }
 });
 
 const PORT = process.env.PORT || 8000;
 
-app.use(cors());
+app.use(cors({ origin: allowedOrigin }));
 app.use(express.json());
 
 // Routes
@@ -50,7 +57,21 @@ app.use('/api/messages', messageRoutes);
 const matchController = require('./controllers/matchController');
 matchController.setIo(io);
 
-app.get('/', (req, res) => res.send('Skill Swap API is running'));
+app.get('/healthz', (_req,res) => {
+  const ready = mongoose.connection.readyState === 1;
+  res.status(ready ? 200 : 503).json({ready});
+});
+app.use('/api', (_req,res) => res.sendStatus(404));
+if (production) {
+  const dist = path.resolve(__dirname, '../client/dist');
+  app.use(express.static(dist));
+  app.get('/{*route}', (req,res) => {
+    if (!req.accepts('html') || path.extname(req.path)) return res.sendStatus(404);
+    res.sendFile(path.join(dist, 'index.html'));
+  });
+} else {
+  app.get('/', (_req, res) => res.send('Zettal API is running'));
+}
 
 // -----------------------------------------------------------------
 // SOCKET.IO — Real-Time Event Handlers
@@ -258,5 +279,6 @@ mongoose.connect(process.env.DB_URL)
     server.listen(PORT, () => console.log(`Server is running at ${PORT}`));
   })
   .catch((err) => {
-    console.log('DB connection error', err);
+    console.error('Database connection failed', err.name);
+    process.exit(1);
   });

@@ -114,6 +114,12 @@ test('real exchange on an isolated local replica set', { timeout: 60000 }, async
     socket.emit('join-room', m._id);
   }
   await delay(200);
+  const incoming = once(sockets[1], 'incoming-call', { signal: AbortSignal.timeout(5000) });
+  sockets[0].emit('call-user', { matchId: m._id, signalData: 'offer' });
+  assert.equal((await incoming)[0].from, a.user.id);
+  const answer = once(sockets[0], 'call-accepted', { signal: AbortSignal.timeout(5000) });
+  sockets[1].emit('answer-call', { matchId: m._id, signal: 'answer' });
+  assert.equal((await answer)[0], 'answer');
   let leaked = false;
   sockets[2].on('receive-message', () => {
     leaked = true;

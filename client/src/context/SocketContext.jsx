@@ -1,3 +1,4 @@
+import { serverOrigin } from '../api/origin';
 import { createContext, useContext, useEffect, useMemo } from 'react';
 import { io } from 'socket.io-client';
 import { useAuth } from './AuthContext';
@@ -9,7 +10,7 @@ export function SocketProvider({ children }) {
   const socket = useMemo(
     () =>
       token
-        ? io(import.meta.env.VITE_SERVER_URL || 'http://localhost:8000', {
+        ? io(serverOrigin, {
             autoConnect: false,
             auth: { token },
           })

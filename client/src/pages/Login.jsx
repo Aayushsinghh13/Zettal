@@ -139,7 +139,7 @@ export default function Login() {
             </button>
           </form>
 
-          <div className="mt-8 flex items-center gap-4">
+          {import.meta.env.VITE_GOOGLE_CLIENT_ID && <><div className="mt-8 flex items-center gap-4">
             <div className="flex-1 h-px bg-slate-200" />
             <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Or continue with</p>
             <div className="flex-1 h-px bg-slate-200" />
@@ -155,7 +155,7 @@ export default function Login() {
               theme="outline"
               text="continue_with"
             />
-          </div>
+          </div></>}
         </motion.div>
       </div>
     </div>

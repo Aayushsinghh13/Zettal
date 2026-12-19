@@ -107,9 +107,11 @@ exports.login = async (req, res) => {
 
 exports.googleAuth = async (req, res) => {
   try {
+    if (!process.env.GOOGLE_CLIENT_ID) return res.sendStatus(503);
     const { token } = req.body;
     const ticket = await client.verifyIdToken({ idToken: token, audience: process.env.GOOGLE_CLIENT_ID });
     const payload = ticket.getPayload();
+    if (!payload.email_verified) return res.sendStatus(403);
     const { sub, email, name, picture } = payload;
 
     let user = await User.findOne({ email });

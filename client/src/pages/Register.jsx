@@ -218,7 +218,7 @@ export default function Register() {
             </button>
           </form>
 
-          <div className="mt-8 flex items-center gap-4">
+          {import.meta.env.VITE_GOOGLE_CLIENT_ID && <><div className="mt-8 flex items-center gap-4">
             <div className="flex-1 h-px bg-slate-200" />
             <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Or sign up with</p>
             <div className="flex-1 h-px bg-slate-200" />
@@ -234,7 +234,7 @@ export default function Register() {
               theme="outline"
               text="continue_with"
             />
-          </div>
+          </div></>}
 
           <p className="mt-8 text-center text-xs font-medium text-slate-400">
             By signing up, you agree to our Terms of Service.

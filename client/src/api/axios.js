@@ -1,3 +1,4 @@
+import { serverOrigin } from '../api/origin';
 import axios from 'axios';
 
 // -----------------------------------------------------------------
@@ -8,7 +9,7 @@ import axios from 'axios';
 // every request — we never have to think about it again.
 // -----------------------------------------------------------------
 const api = axios.create({
-  baseURL: (import.meta.env.VITE_SERVER_URL || 'http://localhost:8000') + '/api',
+  baseURL: (serverOrigin) + '/api',
 });
 
 // Request interceptor — runs before EVERY request
