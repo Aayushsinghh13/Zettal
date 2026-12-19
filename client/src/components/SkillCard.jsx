@@ -2,19 +2,19 @@ import { useNavigate } from 'react-router-dom';
 import { MapPin, Star, ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import UserAvatar from './UserAvatar';
-import SkillBadge from './SkillBadge';
+
 
 const SkillCard = ({ listing, index = 0 }) => {
   const navigate = useNavigate();
   const { _id, title, description, skillName, category, postedBy } = listing;
 
   return (
-    <motion.div
+    <motion.article role="link" tabIndex={0} onKeyDown={e=>{if(e.key==="Enter") navigate("/listings/"+_id)}}
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.05, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ delay: Math.min(index,6) * 0.04, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
       onClick={() => navigate(`/listings/${_id}`)}
-      className="group bg-white rounded-2xl p-6 border border-slate-200/60 shadow-sm hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] hover:border-slate-300 transition-all duration-300 flex flex-col h-full cursor-pointer"
+      className="listing-tile group bg-white rounded-2xl p-6 border border-slate-200/60 shadow-sm hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] hover:border-slate-300 transition-all duration-300 flex flex-col h-full cursor-pointer"
     >
       {/* Header */}
       <div className="flex justify-between items-start mb-4">
@@ -63,7 +63,7 @@ const SkillCard = ({ listing, index = 0 }) => {
           </span>
         </div>
       </div>
-    </motion.div>
+    </motion.article>
   );
 };
 

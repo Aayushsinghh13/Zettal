@@ -11,7 +11,7 @@ export function SkillShowcase() {
       .catch(() => setFailed(true));
   }, []);
   return (
-    <section id="exchange" className="max-w-6xl mx-auto px-6 py-24">
+    <section id="exchange" className="max-w-6xl mx-auto px-6 py-16">
       <h2 className="font-display font-black text-4xl mb-8">Latest learning requests</h2>
       <div className="grid md:grid-cols-3 gap-4 mb-8">
         {failed ? (
@@ -19,15 +19,15 @@ export function SkillShowcase() {
         ) : !items ? (
           <p>Loading…</p>
         ) : !items.length ? (
-          <Link to="/profile">Post the first request →</Link>
+          <Link className="md:col-span-3 p-6 rounded-2xl bg-white border border-stone-200" to="/profile">Be the first to post a learning request →</Link>
         ) : (
           items.map((item) => (
             <Link
               key={item._id}
               to={'/listings/' + item._id}
-              className="rounded-3xl p-7 bg-[#16161B] border border-white/10 hover:border-[#ff5e2b]"
+              className="rounded-3xl p-7 bg-white border border-stone-300 hover:border-[#ff5e2b]"
             >
-              <p className="text-[#ff855f]">{item.postedBy?.name} wants to learn</p>
+              <p className="text-orange-800">{item.postedBy?.name} wants to learn</p>
               <h3 className="text-2xl font-bold my-3">{item.skillName}</h3>
               <p>
                 Offers{' '}

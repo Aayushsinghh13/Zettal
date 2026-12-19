@@ -1,3 +1,4 @@
+import { ArrowLeftRight, Inbox, CalendarDays, MessagesSquare, BookOpen, Trophy, Flame, Clock, Coins } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -88,28 +89,23 @@ export default function Dashboard() {
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <Navbar />
       <main className="max-w-6xl mx-auto px-5 py-10 space-y-6 pb-28">
-        <header className="rounded-3xl bg-[#101014] text-white p-7 md:p-10">
-          <p className="text-[#ff865c] font-code text-xs tracking-widest uppercase">
-            Your exchange
-          </p>
-          <h1 className="text-4xl font-display font-black my-4">Welcome, {user.name}</h1>
-          <div className="flex gap-5 flex-wrap text-sm">
-            <span>{credits} credits</span>
-            <span>{done.length / 2} session hours</span>
-            <span>{streak(done)} day streak</span>
-            <span>
-              {done.length >= 10
-                ? 'Mentor'
-                : done.length
-                  ? 'First swap complete'
-                  : 'Ready for your first swap'}
-            </span>
-            <Link className="underline" to="/profile">
-              Profile {progress}% complete
+        <header className="welcome">
+          <div>
+            <p className="uppercase text-xs font-bold tracking-widest">Your exchange</p>
+            <h1>Welcome, {user.name}</h1>
+            <Link to="/profile" className="inline-flex items-center gap-3 text-sm font-medium">
+              <span className="w-20 rounded-full bg-white/60 h-2 overflow-hidden"><span className="block bg-black h-full" style={{width:progress+'%'}}/></span>
+              Profile {progress}% complete →
             </Link>
           </div>
+          <div className="metrics">
+            <div><Coins/><b>{credits}</b>Credits</div>
+            <div><Clock/><b>{done.length/2}</b>Hours</div>
+            <div><Flame/><b>{streak(done)}</b>Day streak</div>
+          </div>
         </header>
-        <div className="flex gap-2 flex-wrap">
+        {done.length>0 && <p className="text-sm font-semibold">{done.length>=10?'Mentor':'First swap complete'}</p>}
+        <div className="dash-tabs">
           {['Overview', 'Sessions', 'People', 'Groups'].map((t) => (
             <button
               key={t}
@@ -125,16 +121,13 @@ export default function Dashboard() {
             </button>
           ))}
         </div>
-        <p role="status">{busy ? 'Saving…' : notice}</p>
+        <p className="empty:hidden" role="status">{busy ? 'Saving…' : notice}</p>
         <fieldset disabled={busy} className="dashboard grid md:grid-cols-2 gap-5 min-w-0">
           {tab === 'Overview' && (
             <>
               <section>
-                <h2>Suggested swaps</h2>
-                <p>
-                  50% means you can teach their request. 100% means they also offer a skill you
-                  requested.
-                </p>
+                <h2><ArrowLeftRight/>Suggested swaps</h2>
+                {suggestions.length>0 ? <p>50% matches what you teach. 100% also matches what you want to learn.</p> : <p>Tell us what you want to learn so we can suggest people who want to learn from you.</p>}
                 {suggestions
                   .filter((l) => l.postedBy)
                   .sort((a, b) => score(b) - score(a))
@@ -149,7 +142,7 @@ export default function Dashboard() {
                   ))}
                 {!suggestions.length && (
                   <Link to="/profile">
-                    Add your skills and a learning request to find partners →
+                    Update my profile →
                   </Link>
                 )}
                 <Link className="btn-primary" to="/browse">
@@ -157,7 +150,7 @@ export default function Dashboard() {
                 </Link>
               </section>
               <section>
-                <h2>Incoming requests · {pending.length}</h2>
+                <h2><Inbox/>Incoming requests · {pending.length}</h2>
                 {pending.map((m) => (
                   <div key={m._id}>
                     <p>
@@ -177,7 +170,8 @@ export default function Dashboard() {
                 <Link to="/matches" className="underline">
                   View all matches
                 </Link>
-                <h2>Next sessions</h2>
+                <h2><CalendarDays/>Next sessions</h2>
+                {!sessions.some(s=>s.status==="booked" && Date.parse(s.start)+1800000>now) && <p>No upcoming sessions yet.</p>}
                 {sessions
                   .filter((s) => s.status === 'booked' && Date.parse(s.start) + 1800000 > now)
                   .slice(0, 3)
@@ -193,7 +187,7 @@ export default function Dashboard() {
                 </button>
               </section>
               <section>
-                <h2>Recent conversations</h2>
+                <h2><MessagesSquare/>Recent conversations</h2>
                 {!accepted.length && <p>Accept a swap to start chatting.</p>}
                 {accepted.slice(0, 6).map((m) => (
                   <Link className="block" key={m._id} to={'/messages/' + m._id}>
@@ -211,7 +205,7 @@ export default function Dashboard() {
                   ))}
               </section>
               <section>
-                <h2>Learning plan</h2>
+                <h2><BookOpen/>Learning plan</h2>
                 <form
                   onSubmit={async (e) => {
                     e.preventDefault();
@@ -246,7 +240,7 @@ export default function Dashboard() {
                 )}
               </section>
               <section>
-                <h2>Community leaderboard</h2>
+                <h2><Trophy/>Community leaderboard</h2>
                 {leaders.map((l, i) => (
                   <p key={l._id}>
                     {i + 1}. {l.name} · {l.count} sessions

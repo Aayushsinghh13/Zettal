@@ -1,0 +1,49 @@
+.studio{background:#faf8f1;color:#1c1c19;font-family:Inter,Arial,sans-serif;min-height:100vh}
+.studio .wrap{width:min(1160px,89%);margin:auto}
+.studio-nav,.studio-nav nav,.studio-nav>div,.wordmark,.studio footer,.hero-links,.ink-button,.eyebrow,.hero-links a,.quick{display:flex;align-items:center}
+.studio-nav,.studio footer{justify-content:space-between;height:88px;border-bottom:1px solid #d6d3ca;font-size:15px;font-weight:600}
+.studio-nav nav,.hero-links{gap:34px}
+.studio-nav>div{gap:25px}
+.wordmark{font:900 31px/1 Outfit,Arial,sans-serif;letter-spacing:-1.7px;gap:9px}
+.wordmark svg{padding:6px;color:white;background:#ed501e;border-radius:11px;width:35px;height:35px;transform:rotate(-10deg);stroke-width:3}
+.studio a:hover:not(.ink-button){color:#b9370e}
+.ink-button{justify-content:center;background:#1c1c19;color:#fffdf8;border-radius:13px;padding:14px 22px;gap:12px;font-weight:600;transition:transform .2s,box-shadow .2s}
+.ink-button:hover{transform:translateY(-2px);box-shadow:0 5px 0 #ff855f}
+.studio-nav .ink-button{padding:11px 18px}
+.spotlight{display:grid;align-items:center;grid-template-columns:1.08fr 1fr;padding:clamp(40px,5vw,76px) 0 45px}
+.spotlight img{width:100%;transition:transform .4s}
+.spotlight img:hover{transform:rotate(2deg)}
+.eyebrow{font:700 12px/1.5 'JetBrains Mono',monospace;letter-spacing:1.5px;text-transform:uppercase;gap:9px}
+.eyebrow svg{color:#ec501e;fill:#ffad85}
+.spotlight h1{font:900 clamp(54px,6.65vw,91px)/1.03 Outfit,Arial,sans-serif;letter-spacing:-.065em;margin:22px 0}
+.spotlight em{font:italic 1.02em/1 Georgia,serif;color:#d9410c;letter-spacing:-.066em}
+.intro{font-size:clamp(16px,1.36vw,19px);line-height:1.6;color:#575650;max-width:460px}
+.hero-links{margin-top:29px;font-size:16px;font-weight:600}
+.hero-links a{gap:10px}
+.finder{display:grid;grid-template-columns:1fr auto 1fr auto;align-items:center;background:#fffefa;border:1.8px solid #201f1c;box-shadow:0 5px #201f1c;border-radius:23px;padding:19px 20px;gap:20px}
+.finder label{padding:0 13px;min-width:0;font-weight:600;font-size:14px;color:#68665e}
+.finder input{display:block;background:none;color:#191916;font-size:23px;font-weight:bold;width:100%;letter-spacing:-.6px}
+.finder button[type=button]{border:1px solid #ccc9c0;background:#faf8f1;border-radius:50%;padding:12px}
+.finder button[type=button]:hover{background:#c9beff}
+.finder .ink-button{background:#ff6737;color:#171613;min-height:64px;font-weight:700;font-size:17px;padding-inline:32px}
+.quick{gap:12px;margin:27px 0 68px;color:#66645c;font-size:14px;flex-wrap:wrap}
+.quick a{border:1px solid #d6d3ca;padding:5px 13px;border-radius:50px;color:#27251e;background:#fffefa}
+#how{background:#eae6ff;padding:76px 0}
+.studio h2{font:800 clamp(32px,3.4vw,49px)/1.1 Outfit,Arial,sans-serif;letter-spacing:-.05em;margin-top:14px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:38px;margin-top:40px}
+.steps article{border-top:1px solid #aca5c9;padding-top:28px}
+.steps svg{display:inline;background:#1c1c19;color:white;border-radius:14px;padding:12px;width:48px;height:48px}
+.steps small{float:right;font:italic 35px Georgia}
+.steps h3{font-weight:bold;font-size:22px;margin:20px 0 7px;letter-spacing:-.7px}
+.steps p{line-height:1.65;color:#484553}
+.studio footer{border-top:1px solid #d6d3ca}
+@media(max-width:940px){
+.studio-nav nav{display:none}.spotlight h1{font-size:6.7vw}.hero-links{gap:18px;font-size:14px}.finder{gap:8px}.finder .ink-button{padding-inline:18px}
+}
+@media(max-width:740px){
+.studio .wrap{width:90%}.studio-nav{height:70px;font-size:13px}.wordmark{font-size:24px;gap:5px}.wordmark svg{width:29px;height:29px}.studio-nav>div{gap:12px}.studio-nav .ink-button{padding:10px 12px;gap:5px}
+.spotlight{grid-template-columns:1fr;padding:37px 0 18px}.spotlight h1{font-size:min(13.4vw,76px);margin:15px 0}.intro{font-size:16px}.hero-links{margin-top:18px}.hero-links .ink-button{padding:12px 15px}
+.spotlight img{width:min(76%,340px);margin:18px auto 0}.finder{grid-template-columns:1fr auto 1fr;padding:14px;gap:12px 4px;border-radius:17px}.finder label{font-size:12px;padding:0 2px}.finder input{font-size:18px}.finder button[type=button]{padding:8px}.finder .ink-button{grid-column:1/-1;min-height:46px;font-size:15px;padding:10px}
+.quick{gap:7px;font-size:12px;margin-bottom:40px}.steps{grid-template-columns:1fr}.quick a{padding:4px 9px}#how{padding:45px 0}
+}
+@media(max-width:370px){.studio-nav .ink-button svg{display:none}.hero-links{gap:10px;font-size:13px}.hero-links a{gap:4px}}

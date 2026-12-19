@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { LogOut, User, MessageSquare, Menu, Zap, Bell, X } from 'lucide-react';
+import { LogOut, User, MessageSquare, Menu, ArrowLeftRight, Bell, X } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import UserAvatar from './UserAvatar';
 import { getNotifications, markAllNotifRead } from '../api/users';
@@ -72,15 +72,15 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16">
           <div className="flex items-center">
-            <Link to="/" className="flex items-center gap-2 font-bold text-xl text-slate-900">
-              <div className="w-8 h-8 rounded-lg bg-primary-600 flex items-center justify-center shadow-subtle">
-                <Zap size={18} className="text-white" />
+            <Link to="/" className="flex items-center gap-2 font-display font-black tracking-tight text-2xl text-slate-900">
+              <div className="w-8 h-8 rounded-lg -rotate-6 bg-primary-600 flex items-center justify-center shadow-subtle">
+                <ArrowLeftRight size={20} strokeWidth={3} className="text-white" />
               </div>
               Zettal
             </Link>
           </div>
 
-          <button aria-label="Toggle dark mode" aria-pressed={dark} onClick={()=>setDark(!dark)}>{dark?"☀ Light":"☾ Dark"}</button>
+          <button className="text-sm ml-auto mr-6" aria-label="Toggle dark mode" aria-pressed={dark} onClick={()=>setDark(!dark)}>{dark?"☀ Light":"☾ Dark"}</button>
           <div className="hidden sm:flex items-center gap-6">
             <Link to="/browse" className="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">
               Browse Skills

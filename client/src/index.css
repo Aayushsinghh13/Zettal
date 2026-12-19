@@ -119,3 +119,33 @@
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+html:not(.night) .min-h-screen.bg-slate-50,html:not(.night) nav.sticky{background:#faf8f1;color:#1c1c19}
+html:not(.night) nav.sticky{border-color:#dedbd2}
+.btn-primary{background:#201f1c;color:white;border-radius:12px}
+.btn-primary:hover{background:#39362f}
+.welcome{display:flex;justify-content:space-between;align-items:center;background:#cec4ff;color:#201d28;padding:36px 40px;border-radius:26px;gap:24px;flex-wrap:wrap}
+.welcome h1{font:900 clamp(34px,4vw,54px)/1.1 Outfit,Arial,sans-serif;letter-spacing:-.055em;margin:12px 0 16px;overflow-wrap:anywhere}
+.metrics{display:flex;gap:10px}
+.metrics div{font-size:13px;font-weight:600;display:grid;gap:4px;padding:17px 20px;background:#fffdf7;border-radius:18px;min-width:110px}
+.metrics div:first-child{background:#eeff93}
+.metrics div:last-child{background:#ff905f}
+.metrics b{font:800 32px Outfit,Arial,sans-serif;letter-spacing:-1px}
+.metrics svg{width:21px}
+.dash-tabs{display:flex;gap:28px;border-bottom:1px solid #bbb8b1;overflow:auto}
+.dash-tabs button{background:none!important;box-shadow:none;border:none;border-radius:0;padding:5px 1px 15px;color:inherit;font-weight:600}
+.dash-tabs [aria-pressed=true]{border-bottom:3px solid #f05c2c}
+.dashboard section{padding:28px;border-radius:22px;box-shadow:0 3px 0 #16141208}
+.dashboard h2{display:flex;gap:12px;align-items:center;font-family:Outfit,Arial,sans-serif;font-size:23px;letter-spacing:-.8px}
+.dashboard h2 svg{background:#ffd6be;border-radius:12px;padding:9px;color:#211b19;width:39px;height:39px}
+.dashboard section:nth-child(even) svg{background:#ded8ff}
+.dashboard p{font-size:15px;line-height:1.6;opacity:.82}
+.dashboard section>a:not(.btn-primary){display:block;font-weight:600;font-size:14px}
+.listing-tile:hover{transform:translateY(-3px);border-color:#f47949}
+html:not(.night) .listing-tile:nth-child(3n+1){background:#f1edff}
+html:not(.night) .listing-tile:nth-child(3n+2){background:#fff0df}
+.night .btn-primary{background:#ff8456;color:#211c19}
+@media(max-width:740px){
+.welcome{padding:22px;gap:18px}.metrics{width:100%;gap:7px}.metrics div{flex:1;min-width:0;padding:12px 8px;font-size:11px}.metrics b{font-size:24px}
+.dash-tabs{justify-content:space-between;gap:8px;font-size:14px}.dashboard section{padding:20px}
+}

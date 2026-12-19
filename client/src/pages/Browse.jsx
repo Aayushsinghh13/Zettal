@@ -89,12 +89,12 @@ export default function Browse() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
 
         {/* ── Page Header ─────────────────────────────────────── */}
-        <div className="mb-10">
-          <h1 className="text-4xl font-extrabold text-slate-900 tracking-tight mb-3">Discover Skills</h1>
+        <div className="mb-7">
+          <h1 className="font-display text-5xl font-black text-slate-900 tracking-tight mb-3">Explore skills</h1>
           <p className="text-lg text-slate-600 font-medium">Find people who want to learn a skill you teach.</p>
         </div>
 
-        <input className="input mb-3" placeholder="I want to learn…" aria-label="I want to learn" value={learn} onChange={e=>setLearn(e.target.value)} />
+        <input className="input mb-3 max-w-2xl block" placeholder="I want to learn…" aria-label="I want to learn" value={learn} onChange={e=>setLearn(e.target.value)} />
         {/* ── Search + Filter Row ──────────────────────────────── */}
         <div className="mb-8 flex flex-col sm:flex-row gap-3">
           {/* Search bar */}
