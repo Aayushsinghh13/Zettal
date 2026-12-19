@@ -20,7 +20,7 @@ export default function Login() {
     setLoading(true);
     try {
       await loginWithGoogle(credentialResponse.credential);
-      navigate('/browse');
+      navigate('/dashboard');
     } catch (err) {
       setError(err.response?.data?.error || 'Google login failed');
     } finally {
@@ -35,7 +35,7 @@ export default function Login() {
     try {
       const res = await loginUser({ email, password });
       login(res.data.token, res.data.user);
-      navigate('/browse');
+      navigate('/dashboard');
     } catch (err) {
       setError(err.response?.data?.error || 'Login failed');
     } finally {
@@ -57,7 +57,7 @@ export default function Login() {
             <div className="w-10 h-10 rounded-xl bg-primary-600 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
               <Zap size={20} className="text-white" />
             </div>
-            <span className="text-white text-2xl font-extrabold tracking-tight">SkillSwap</span>
+            <span className="text-white text-2xl font-extrabold tracking-tight">Zettal</span>
           </Link>
           <h2 className="text-white text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight mb-6">
             Welcome back to the knowledge exchange.
@@ -81,7 +81,7 @@ export default function Login() {
             <div className="w-8 h-8 rounded-lg bg-primary-600 flex items-center justify-center shadow-sm">
               <Zap size={16} className="text-white" />
             </div>
-            <span className="text-xl font-extrabold text-slate-900 tracking-tight">SkillSwap</span>
+            <span className="text-xl font-extrabold text-slate-900 tracking-tight">Zettal</span>
           </Link>
 
           <div className="text-center mb-8">
@@ -114,7 +114,6 @@ export default function Login() {
             <div>
               <div className="flex justify-between items-center mb-2">
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">Password</label>
-                <a href="#" className="text-xs font-semibold text-primary-600 hover:text-primary-700">Forgot?</a>
               </div>
               <div className="relative">
                 <Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />

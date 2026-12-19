@@ -1,3 +1,4 @@
+const { blocked } = require('../access');
 const Message = require('../models/Message');
 const Match = require('../models/Match');
 
@@ -13,6 +14,7 @@ exports.sendMessage = async (req, res) => {
     }
 
     // 2. Authorization Guard: Is the user part of this match?
+    if (await blocked(match.sender, match.receiver)) return res.sendStatus(403);
     const isSender = match.sender.toString() === userId;
     const isReceiver = match.receiver.toString() === userId;
     
@@ -50,6 +52,7 @@ exports.getMessages = async (req, res) => {
       return res.status(404).json({ message: 'Match not found' });
     }
 
+    if (await blocked(match.sender, match.receiver)) return res.sendStatus(403);
     const isSender = match.sender.toString() === userId;
     const isReceiver = match.receiver.toString() === userId;
     

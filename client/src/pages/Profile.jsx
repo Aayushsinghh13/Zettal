@@ -1,3 +1,4 @@
+import { categories } from '../categories';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -191,8 +192,7 @@ export default function Profile() {
               <textarea placeholder="Describe what you want to learn (max 500 chars)" rows={3} value={newListing.description}
                 onChange={(e) => setNewListing({ ...newListing, description: e.target.value })} className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 font-medium placeholder:text-slate-400 shadow-sm focus:outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all resize-none" />
               <div className="grid sm:grid-cols-2 gap-4">
-                <input type="text" placeholder="Category (e.g. Programming)" value={newListing.category}
-                onChange={(e) => setNewListing({ ...newListing, category: e.target.value })} className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 font-medium placeholder:text-slate-400 shadow-sm focus:outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all" />
+                <select aria-label="Category" className="input" value={newListing.category} onChange={e => setNewListing({...newListing, category:e.target.value})}><option value="">Choose category</option>{categories.map(name => <option key={name}>{name}</option>)}</select>
               <input type="text" placeholder="Specific Skill (e.g. React.js)" value={newListing.skillName}
                 onChange={(e) => setNewListing({ ...newListing, skillName: e.target.value })} className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 font-medium placeholder:text-slate-400 shadow-sm focus:outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all" />
               <div className="relative">

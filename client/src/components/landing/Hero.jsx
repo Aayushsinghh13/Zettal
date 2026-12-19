@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 import { ArrowDown, ArrowUpRight, ArrowLeftRight } from "lucide-react";
-import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
 import { scrollToId } from "../../lib/scroll";
 
 const FLOOR_SKILLS = ["REACT & NEXT.JS", "SPANISH FLUENCY", "UI/UX DESIGN", "JAZZ GUITAR", "AI PROMPTING", "JAPANESE", "FILM EDITING", "PIANO"];
@@ -29,7 +29,7 @@ const MaskedLine = ({ children, delay }) => (
 );
 
 export const Hero = () => {
-  const [count] = useState(1248);
+  const navigate = useNavigate();
   const [tick, setTick] = useState(0);
   const [pair, setPair] = useState(0);
   const [dial, setDial] = useState({ teach: "React", learn: "Spanish" });
@@ -40,6 +40,7 @@ export const Hero = () => {
   const panelY = useTransform(scrollYProgress, [0, 1], [0, 60]);
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = setInterval(() => setTick((t) => (t + 1) % FLOOR_SKILLS.length), 2200);
     const pairId = setInterval(() => setPair((p) => (p + 1) % PAIRS.length), 3200);
     return () => { clearInterval(id); clearInterval(pairId); };
@@ -49,7 +50,6 @@ export const Hero = () => {
     const next = { ...dial, [k]: v };
     setDial(next);
     setBurst((b) => b + 1);
-    toast.success(`${next.teach} ⇄ ${next.learn} — strong combo. Matches waiting below.`);
   };
 
   const p = PAIRS[pair];
@@ -70,10 +70,10 @@ export const Hero = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-10 items-center">
           <motion.div style={{ y: headY }} className="lg:col-span-7">
             <h1 data-testid="hero-title" className="font-display font-black tracking-tight leading-[0.95] text-[12.5vw] sm:text-7xl lg:text-7xl xl:text-8xl text-[#F4F4F0]">
-              <MaskedLine delay={0.25}><span className="text-stroke">We are the</span></MaskedLine>
-              <MaskedLine delay={0.37}>zero-dollar</MaskedLine>
+              <MaskedLine delay={0.25}><span className="text-[#FF855F]">Trade skills.</span></MaskedLine>
+              <MaskedLine delay={0.37}>Grow</MaskedLine>
               <MaskedLine delay={0.49}>
-                <span className="font-editorial italic font-medium text-[#D4FF00]">skill exchange.</span>
+                <span className="font-editorial italic font-medium text-[#D4FF00]">together.</span>
               </MaskedLine>
             </h1>
 
@@ -83,8 +83,7 @@ export const Hero = () => {
               transition={{ duration: 0.8, delay: 0.85 }}
               className="mt-9 max-w-xl text-base sm:text-lg leading-relaxed text-[#A1A1AA]"
             >
-              A non-monetary peer network where creators, engineers, artists, and polymaths
-              trade live 1-on-1 mastery. Zero subscriptions. Zero cash. Pure human reciprocity.
+              Teach what you know and learn something new in return. Find a partner for a live, one-on-one lesson without spending money.
             </motion.p>
 
             <motion.div
@@ -93,7 +92,7 @@ export const Hero = () => {
               transition={{ duration: 0.8, delay: 1.05 }}
               className="mt-8 flex items-center gap-3 font-code text-[10px] sm:text-xs uppercase tracking-[0.25em]"
             >
-              <span className="text-[#71717A]">On the floor right now</span>
+              <span className="text-[#71717A]">Try a skill</span>
               <span className="relative inline-flex h-7 min-w-44 items-center overflow-hidden rounded-full border border-[#FF5E2B]/30 bg-[#FF5E2B]/5 px-3">
                 <AnimatePresence mode="wait">
                   <motion.span
@@ -118,12 +117,11 @@ export const Hero = () => {
               className="mt-10 flex flex-col sm:flex-row items-start sm:items-center gap-6"
             >
               <button
-                data-testid="hero-join-waitlist-button"
-                onClick={() => scrollToId("waitlist")}
+                data-testid="hero-explore-button"
+                onClick={() => navigate("/browse")}
                 className="group flex items-center gap-2 rounded-full bg-[#FF5E2B] px-7 py-4 text-sm font-semibold text-[#08080A] transition-all duration-300 hover:bg-[#FF784A] hover:shadow-[0_0_36px_rgba(255,94,43,0.45)] hover:scale-[1.02]"
               >
-                Join Waitlist
-                <span className="font-code text-[11px] opacity-70">· {count.toLocaleString()} queued</span>
+                Explore skills
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </button>
               <button
@@ -156,7 +154,7 @@ export const Hero = () => {
 
               <div className="relative flex-1 px-6 sm:px-8 py-7">
                 <div className="flex items-center justify-between mb-6">
-                  <span className="font-code text-[10px] uppercase tracking-[0.3em] text-[#71717A]">Swap Ticket — No. {p.no}</span>
+                  <span className="font-code text-[10px] uppercase tracking-[0.3em] text-[#71717A]">Example swap · {p.no}</span>
                   <span className="font-code text-[10px] uppercase tracking-[0.3em] text-[#71717A]">1 hr ⇄ 1 hr</span>
                 </div>
 
@@ -230,9 +228,9 @@ export const Hero = () => {
               transition={{ duration: 0.8, delay: 1.3 }}
               className="mt-5 flex items-center gap-2"
             >
-              <span className="font-code text-[10px] uppercase tracking-[0.25em] text-[#71717A] shrink-0">Try yours</span>
+              <span className="font-code text-[10px] uppercase tracking-[0.25em] text-[#71717A] shrink-0">Teach ⇄ Learn</span>
               <select
-                data-testid="hero-dial-teach-select"
+                aria-label="I teach" data-testid="hero-dial-teach-select"
                 value={dial.teach}
                 onChange={(e) => fireDial("teach", e.target.value)}
                 className="flex-1 min-w-0 rounded-full border border-white/10 bg-[#16161B] px-3 py-2 font-code text-[11px] uppercase tracking-wider text-[#FF5E2B] outline-none focus:border-[#FF5E2B]/50 transition-colors duration-300"
@@ -249,7 +247,7 @@ export const Hero = () => {
                 <ArrowLeftRight className="h-4 w-4" />
               </motion.span>
               <select
-                data-testid="hero-dial-learn-select"
+                aria-label="I want to learn" data-testid="hero-dial-learn-select"
                 value={dial.learn}
                 onChange={(e) => fireDial("learn", e.target.value)}
                 className="flex-1 min-w-0 rounded-full border border-white/10 bg-[#16161B] px-3 py-2 font-code text-[11px] uppercase tracking-wider text-[#F4F4F0] outline-none focus:border-[#FF5E2B]/50 transition-colors duration-300"
@@ -257,6 +255,7 @@ export const Hero = () => {
                 {DIAL_SKILLS.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
             </motion.div>
+            <button className="mt-4 w-full rounded-full bg-[#FF5E2B] text-black font-bold py-3" onClick={() => navigate("/browse?" + new URLSearchParams(dial))}>Find my match</button>
           </motion.div>
         </div>
       </div>

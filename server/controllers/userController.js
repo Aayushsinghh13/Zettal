@@ -12,7 +12,7 @@ exports.getAllUsers = async (req, res) => {
     if (skill) query['skillsOffered.name'] = { $regex: skill, $options: 'i' };
     if (location) query.location = { $regex: location, $options: 'i' };
 
-    const users = await User.find(query).skip(offset).limit(limit).select('-password');
+    const users = await User.find(query).skip(offset).limit(limit).select('name avatar location bio skillsOffered rating');
     res.status(200).json(users);
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message });
@@ -21,7 +21,7 @@ exports.getAllUsers = async (req, res) => {
 
 exports.getUsersById = async (req, res) => {
   try {
-    const user = await User.findById(req.params.id).select('-password');
+    const user = await User.findById(req.params.id).select('name avatar location bio skillsOffered rating');
     if (!user) return res.status(404).json({ message: 'User not found' });
     res.status(200).json(user);
   } catch (err) {

@@ -1,3 +1,4 @@
+const { blocked } = require('../access');
 const Match = require('../models/Match');
 const User = require('../models/User');
 
@@ -30,6 +31,7 @@ exports.sendMatchRequest = async (req, res) => {
   try {
     const { receiverId, skillOffered, skillWanted, listingId } = req.body;
 
+    if (typeof receiverId !== 'string' || !/^[a-f0-9]{24}$/.test(receiverId) || !await User.exists({_id:receiverId}) || await blocked(req.user.id, receiverId)) return res.status(403).json({message:'Member unavailable'});
     if (req.user.id === receiverId) {
       return res.status(400).json({ message: 'You cannot send a match request to yourself' });
     }
@@ -68,7 +70,10 @@ exports.sendMatchRequest = async (req, res) => {
 
 exports.getMyMatches = async (req, res) => {
   try {
+    const me = await User.findById(req.user.id).select('blocked');
+    const hidden = [...me.blocked, ...await User.find({blocked:req.user.id}).distinct('_id')];
     const matches = await Match.find({
+      sender:{$nin:hidden}, receiver:{$nin:hidden},
       $or: [{ sender: req.user.id }, { receiver: req.user.id }],
     })
       .populate('sender', 'name avatar skillsOffered')
@@ -97,6 +102,7 @@ exports.updateMatchStatus = async (req, res) => {
       return res.status(403).json({ message: 'Not authorized to update this match' });
     }
 
+    if (await blocked(match.sender, match.receiver)) return res.sendStatus(403);
     if (match.status !== 'pending') {
       return res.status(400).json({ message: 'Match already responded to' });
     }
@@ -108,7 +114,7 @@ exports.updateMatchStatus = async (req, res) => {
         $set: { status },
         $unset: { expiresAt: '' }, // properly remove the TTL field so MongoDB won't auto-delete
       },
-      { new: true, runValidators: false }
+      { returnDocument: 'after', runValidators: false }
     );
 
     // Notify the original sender in real-time
@@ -135,7 +141,8 @@ exports.deleteMatch = async (req, res) => {
       return res.status(403).json({ message: 'Not authorized to cancel this match' });
     }
 
-    await Match.findByIdAndDelete(req.params.id);
+    if (match.status !== 'pending') return res.sendStatus(409);
+    await Match.deleteOne({_id:match._id,status:'pending'});
     res.status(200).json({ message: 'Match request cancelled' });
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message });

@@ -39,6 +39,7 @@ const skillRoutes = require('./routes/skillRoutes');
 const matchRoutes = require('./routes/matchRoutes');
 const messageRoutes = require('./routes/messageRoutes');
 
+app.use('/api/community', require('./community')(io));
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/skills', skillRoutes);
@@ -56,36 +57,38 @@ app.get('/', (req, res) => res.send('Skill Swap API is running'));
 // io.on('connection') fires every time a new client connects.
 // 'socket' represents that one specific connected client.
 // -----------------------------------------------------------------
-io.on('connection', (socket) => {
-  console.log(`User connected: ${socket.id}`);
+const jwt = require('jsonwebtoken');
+const { blocked } = require('./access');
+io.use(async (socket, next) => {
+  try {
+    const { id } = jwt.verify(socket.handshake.auth.token, process.env.JWT_SECRET);
+    const member = await User.findById(id).select('name');
+    if (!member) throw new Error();
+    socket.data = { id, name: member.name };
+    next();
+  } catch { next(new Error('Sign in required')); }
+});
 
-  // ---------------------------------------------------------------
-  // Event: join-room
-  // The client fires this immediately after opening the chat page.
-  // We put the socket into a "room" named by the matchId.
-  // A room is just a named channel — only sockets in the same room
-  // receive events broadcast to that room.
-  // ---------------------------------------------------------------
-  socket.on('join-room', (matchId) => {
-    socket.join(matchId);
-    console.log(`Socket ${socket.id} joined room: ${matchId}`);
+io.on('connection', socket => {
+  const { id, name } = socket.data;
+  socket.join(id);
+  // Authorize every event, including after a block or reconnect.
+  socket.use(async ([event, data], next) => {
+    try {
+      const matchId = event === 'join-room' ? data : data?.matchId;
+      if (!mongoose.isObjectIdOrHexString(matchId)) return;
+      const match = await Match.findOne({ _id:matchId, status:'accepted',
+        $or:[{sender:id},{receiver:id}] });
+      if (!match || await blocked(match.sender, match.receiver)) return;
+      const other = String(match.sender) === id ? String(match.receiver) : String(match.sender);
+      if (event !== 'join-room') Object.assign(data, {
+        userId:id, senderId:id, from:id, name, userToCall:other, to:other
+      });
+      next();
+    } catch { next(new Error('Invalid event')); }
   });
+  socket.on('join-room', matchId => socket.join(matchId));
 
-  // ---------------------------------------------------------------
-  // Event: join-user-room
-  // Each logged-in user joins a personal room keyed by their userId.
-  // This allows us to push real-time notifications directly to them
-  // without broadcasting to unrelated users.
-  // ---------------------------------------------------------------
-  socket.on('join-user-room', (userId) => {
-    socket.join(userId);
-    console.log(`Socket ${socket.id} joined personal room: ${userId}`);
-  });
-
-  // ---------------------------------------------------------------
-  // Event: typing
-  // Broadcast to other participants in the room that someone is typing.
-  // ---------------------------------------------------------------
   socket.on('typing', ({ matchId, userId, name }) => {
     socket.to(matchId).emit('user-typing', { userId, name });
   });
@@ -129,6 +132,7 @@ io.on('connection', (socket) => {
     // data = { matchId, senderId, text }
     try {
       const { matchId, senderId, text } = data;
+      if (typeof text !== 'string' || !text.trim() || text.length > 4000) return;
 
       // Authorization: verify user belongs to this match
       const match = await Match.findById(matchId);

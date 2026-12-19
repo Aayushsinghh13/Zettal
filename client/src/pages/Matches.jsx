@@ -199,12 +199,12 @@ export default function Matches() {
                         <div className="bg-slate-50 rounded-xl p-4 border border-slate-100 mb-4">
                           <div className="flex flex-col sm:flex-row sm:items-center gap-3 text-sm font-medium text-slate-700">
                             <div className="flex-1">
-                              <span className="text-slate-400 text-xs block uppercase tracking-wider mb-1">They Teach</span>
+                              <span className="text-slate-400 text-xs block uppercase tracking-wider mb-1">{isSender?'You offer':'They offer'}</span>
                               <span className="text-primary-600 font-bold bg-primary-50 px-2 py-0.5 rounded-md border border-primary-100 inline-block">{match.skillOffered}</span>
                             </div>
                             <div className="hidden sm:block text-slate-300 text-xl">↔</div>
                             <div className="flex-1">
-                              <span className="text-slate-400 text-xs block uppercase tracking-wider mb-1">They Want</span>
+                              <span className="text-slate-400 text-xs block uppercase tracking-wider mb-1">{isSender?'You want':'They want'}</span>
                               <span className="text-indigo-600 font-bold bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-100 inline-block">{match.skillWanted}</span>
                             </div>
                           </div>

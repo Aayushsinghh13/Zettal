@@ -18,6 +18,9 @@ const userSchema = new mongoose.Schema(
       },
     ],
     location: { type: String, default: '' },
+    saved: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+    blocked: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+    credits: {type: Number, default: 2},
     rating: { type: Number, default: 0 },
     // In-app notifications array (latest first)
     notifications: [

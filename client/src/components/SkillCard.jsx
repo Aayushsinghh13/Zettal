@@ -23,7 +23,7 @@ const SkillCard = ({ listing, index = 0 }) => {
         </span>
         <div className="flex items-center gap-1 text-xs font-bold text-amber-500">
           <Star size={12} fill="currentColor" />
-          {postedBy?.rating?.toFixed(1) || 'NEW'}
+          {postedBy?.rating ? postedBy.rating.toFixed(1) : 'NEW'}
         </div>
       </div>
 
@@ -39,7 +39,7 @@ const SkillCard = ({ listing, index = 0 }) => {
 
       <div className="mb-5">
         <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-sm font-semibold bg-primary-50 text-primary-700 border border-primary-100">
-          {skillName}
+          Wants {skillName}
         </span>
       </div>
       
@@ -50,6 +50,7 @@ const SkillCard = ({ listing, index = 0 }) => {
             <UserAvatar name={postedBy?.name} avatar={postedBy?.avatar} size="sm" />
             <div>
               <p className="text-sm font-bold text-slate-900 leading-none mb-1">{postedBy?.name}</p>
+              <p className="text-sm text-slate-600">Offers {postedBy?.skillsOffered?.map(s=>s.name).join(", ") || "open to discussion"}</p>
               {postedBy?.location && (
                 <p className="text-xs text-slate-500 font-medium flex items-center gap-0.5">
                   <MapPin size={10} className="text-slate-400" /> {postedBy.location}

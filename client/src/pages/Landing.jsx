@@ -1,17 +1,16 @@
 import { useEffect } from "react";
 import Lenis from "lenis";
-import { Toaster } from "sonner";
 import { Nav } from "../components/landing/Nav";
 import { Hero } from "../components/landing/Hero";
 import { Marquee } from "../components/landing/Marquee";
 import { Manifesto } from "../components/landing/Manifesto";
 import { HowItWorks } from "../components/landing/HowItWorks";
 import { SkillShowcase } from "../components/landing/SkillShowcase";
-import { Waitlist } from "../components/landing/Waitlist";
 import { Footer } from "../components/landing/Footer";
 
 export default function Landing() {
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     document.title = "Zettal — Trade Skills, Not Money";
     const lenis = new Lenis({ autoRaf: true, lerp: 0.09 });
     window.__lenis = lenis;
@@ -30,10 +29,8 @@ export default function Landing() {
         <Manifesto />
         <HowItWorks />
         <SkillShowcase />
-        <Waitlist />
       </main>
       <Footer />
-      <Toaster theme="dark" position="bottom-right" />
     </div>
   );
 }

@@ -129,7 +129,7 @@ export default function VideoCall() {
         });
 
         peer.on('signal', (signalData) => {
-          socket.emit('answer-call', { signal: signalData, to: callerFrom });
+          socket.emit('answer-call', { matchId, signal: signalData, to: callerFrom });
         });
 
         peer.on('stream', (remote) => {
@@ -170,7 +170,7 @@ export default function VideoCall() {
   const hangUp = () => {
     const otherId = isInitiator ? calleeId : callerFrom;
     if (otherId && socketRef?.current) {
-      socketRef.current.emit('end-call', { to: otherId });
+      socketRef.current.emit('end-call', { matchId, to: otherId });
     }
     stopEverything(true);
   };

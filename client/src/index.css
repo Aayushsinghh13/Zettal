@@ -102,8 +102,20 @@
   background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='32' height='32' fill='none' stroke='%23f1f5f9'%3e%3cpath d='M0 .5H31.5V32'/%3e%3c/svg%3e");
 }
 
-/* Dark placeholder for Landing page waitlist inputs */
-input::placeholder {
-  color: #4A4A55;
-  opacity: 1;
+
+.dashboard section { @apply bg-white rounded-3xl border border-slate-200 p-6 space-y-4 min-w-0; overflow-wrap:anywhere }
+.dashboard h2 { @apply text-xl font-bold tracking-tight }
+.dashboard .btn-ghost { @apply mr-1 mt-1 }
+.dashboard a:hover { text-decoration:underline }
+.night :is(.bg-slate-50,.bg-slate-100) { background:#0d0d11 }
+.night :is(.bg-white,.card,.btn-ghost,.input,nav.sticky) {background:#19191f;color:#f4f4f0;border-color:#383841;color-scheme:dark}
+.night :is(.text-slate-900,.text-slate-800,.text-slate-700,.text-slate-600,.text-slate-500,.text-slate-400) {color:#dedee5}
+.night :is(.border-slate-200,.border-slate-300) {border-color:#383841}
+.night .text-primary-600 {color:#ff875f}
+.night .bg-primary-50 {background:#402719}
+.night .btn-ghost:hover {background:#33333b}
+:focus-visible {outline:3px solid #ff7548;outline-offset:3px}
+@media(max-width:639px){body:has(nav.sticky) {padding-bottom:4rem}}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }

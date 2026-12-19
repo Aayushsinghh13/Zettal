@@ -8,7 +8,7 @@ import axios from 'axios';
 // every request — we never have to think about it again.
 // -----------------------------------------------------------------
 const api = axios.create({
-  baseURL: 'http://localhost:8000/api',
+  baseURL: (import.meta.env.VITE_SERVER_URL || 'http://localhost:8000') + '/api',
 });
 
 // Request interceptor — runs before EVERY request

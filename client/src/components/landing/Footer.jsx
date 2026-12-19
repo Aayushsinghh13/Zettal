@@ -18,7 +18,7 @@ export const Footer = () => (
             <button data-testid="footer-link-manifesto" onClick={() => scrollToId("manifesto")} className="text-left text-sm text-[#A1A1AA] hover:text-[#FF5E2B] transition-colors duration-300">Manifesto</button>
             <button data-testid="footer-link-protocol" onClick={() => scrollToId("protocol")} className="text-left text-sm text-[#A1A1AA] hover:text-[#FF5E2B] transition-colors duration-300">Protocol</button>
             <button data-testid="footer-link-exchange" onClick={() => scrollToId("exchange")} className="text-left text-sm text-[#A1A1AA] hover:text-[#FF5E2B] transition-colors duration-300">Exchange</button>
-            <button data-testid="footer-link-waitlist" onClick={() => scrollToId("waitlist")} className="text-left text-sm text-[#A1A1AA] hover:text-[#FF5E2B] transition-colors duration-300">Waitlist</button>
+            <a href="/browse">Explore skills</a>
           </div>
           <div className="flex flex-col gap-3">
             <p className="font-code text-[11px] uppercase tracking-[0.3em] text-[#71717A] mb-1">Legal</p>

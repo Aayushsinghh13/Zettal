@@ -14,7 +14,7 @@ const STEPS = [
   {
     n: "03",
     title: "Go live & earn credits",
-    body: "Meet in the built-in video room with a collaborative canvas. Every hour you teach earns exchange credit to keep learning forever.",
+    body: "Meet in a video call. Swap for free, or earn one credit for a 30-minute credit lesson once both partners confirm.",
   },
 ];
 

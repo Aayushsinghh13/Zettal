@@ -1,3 +1,4 @@
+import api from '../api/axios';
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, MapPin, Star, Send, CheckCircle } from 'lucide-react';
@@ -5,7 +6,7 @@ import { motion } from 'framer-motion';
 import Navbar from '../components/Navbar';
 import LoadingSpinner from '../components/LoadingSpinner';
 import UserAvatar from '../components/UserAvatar';
-import SkillBadge from '../components/SkillBadge';
+
 import { getListingById } from '../api/skills';
 import { sendMatchRequest, getMyMatches } from '../api/matches';
 import { useAuth } from '../context/AuthContext';
@@ -18,7 +19,9 @@ export default function ListingDetail() {
 
   const [listing, setListing]         = useState(null);
   const [loading, setLoading]         = useState(true);
-  const [skillOffered, setSkillOffered] = useState('');
+  const [skillRequested, setSkillRequested] = useState('');
+  const [credit,setCredit] = useState(false);
+  const [saved,setSaved] = useState(false);
   const [sending, setSending]         = useState(false);
   const [sent, setSent]               = useState(false);
   const [error, setError]             = useState('');
@@ -51,14 +54,14 @@ export default function ListingDetail() {
 
   const handleSendRequest = async () => {
     if (!user) return navigate('/login');
-    if (!skillOffered.trim()) return setError('Please enter the skill you are offering.');
+    if (!skillRequested.trim()) return setError('What would you like to learn?');
     setSending(true);
     setError('');
     try {
       await sendMatchRequest({
         receiverId:   listing.postedBy._id,
-        skillOffered: skillOffered.trim(),
-        skillWanted:  listing.skillName,
+        skillOffered: credit ? "1 session credit" : listing.skillName,
+        skillWanted: skillRequested.trim(),
         listingId:    listing._id,
       });
       setSent(true);
@@ -70,7 +73,7 @@ export default function ListingDetail() {
   };
 
   if (loading) return <><Navbar /><div className="py-32 flex justify-center"><LoadingSpinner /></div></>;
-  if (!listing) return null;
+  if (!listing?.postedBy) return <p>Listing unavailable</p>;
 
   const isOwnListing = user && listing.postedBy._id === user.id;
 
@@ -112,7 +115,7 @@ export default function ListingDetail() {
                       </span>
                     )}
                     <span className="flex items-center gap-1.5 text-amber-500">
-                      <Star size={14} fill="currentColor" /> {listing.postedBy.rating?.toFixed(1) || 'NEW'}
+                      <Star size={14} fill="currentColor" /> {listing.postedBy.rating ? listing.postedBy.rating.toFixed(1) : 'NEW'}
                     </span>
                   </div>
                 </div>
@@ -142,6 +145,13 @@ export default function ListingDetail() {
               transition={{ delay: 0.1, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
               className="bg-white rounded-3xl p-8 border border-slate-200/60 shadow-[0_8px_30px_rgb(0,0,0,0.04)]"
             >
+              {listing.endorsements?.length>0 && <p className="mb-4">Peer-confirmed skills · {listing.endorsements.join(", ")}</p>}
+              {user && !isOwnListing && <button className="btn-ghost mb-4" onClick={async()=>{
+                try {
+                  await api.post('/community/member/'+listing.postedBy._id,{action:'save'});
+                  setSaved(true);
+                } catch { setError('Unable to save this member.'); }
+              }}>{saved?'Saved to dashboard':'Save profile'}</button>}
               {isOwnListing ? (
                 <div className="text-center py-6">
                   <p className="text-slate-600 font-medium mb-5">This is your own listing.</p>
@@ -163,8 +173,9 @@ export default function ListingDetail() {
               ) : (
                 <>
                   <h3 className="text-xl font-extrabold text-slate-900 mb-2 tracking-tight">Interested in swapping?</h3>
-                  <p className="text-slate-500 text-sm font-medium mb-6">Tell {listing.postedBy.name} what skill you can offer in exchange.</p>
+                  <p className="text-slate-500 text-sm font-medium mb-6">{credit ? "Offer a credit." : "You teach "+listing.skillName+"."} {listing.postedBy.name} offers {listing.postedBy.skillsOffered?.map(s => s.name).join(", ") || "a skill you agree on together"}.</p>
 
+                  <label className="block mb-4"><input type="checkbox" checked={credit} onChange={e=>setCredit(e.target.checked)}/> Offer one credit instead. After acceptance, book a paid session from your dashboard.</label>
                   {error && (
                     <div className="mb-5 p-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-sm font-medium">
                       {error}
@@ -172,13 +183,13 @@ export default function ListingDetail() {
                   )}
 
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                    Your skill to offer
+                    What would you like to learn?
                   </label>
                   <input
                     type="text"
-                    value={skillOffered}
-                    onChange={(e) => setSkillOffered(e.target.value)}
-                    placeholder={`e.g. "I'll teach Python"`}
+                    value={skillRequested}
+                    onChange={(e) => setSkillRequested(e.target.value)}
+                    placeholder={`e.g. "Python"`}
                     className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 font-medium placeholder:text-slate-400 placeholder:font-normal shadow-sm transition-all focus:outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 mb-6"
                   />
 

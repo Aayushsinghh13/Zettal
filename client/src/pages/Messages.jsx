@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Send, Video } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from '../components/Navbar';
@@ -20,6 +20,7 @@ const msgTime = (date) => {
 export default function Messages() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { matchId } = useParams();
   const socketRef = useSocket();
 
   const [acceptedMatches, setAcceptedMatches] = useState([]);
@@ -38,13 +39,11 @@ export default function Messages() {
       .then((res) => {
         const accepted = res.data.filter((m) => m.status === 'accepted');
         setAcceptedMatches(accepted);
-        if (!activeMatchId && accepted.length > 0) {
-          setActiveMatchId(accepted[0]._id);
-        }
+        setActiveMatchId(accepted.find(m=>m._id===matchId)?._id || accepted[0]?._id || null);
       })
       .catch(console.error)
       .finally(() => setLoadingMatches(false));
-  }, []);
+  }, [matchId]);
 
   useEffect(() => {
     if (!activeMatchId) return;
@@ -59,9 +58,11 @@ export default function Messages() {
   useEffect(() => {
     if (!activeMatchId || !socketRef.current) return;
     const socket = socketRef.current;
-    socket.emit('join-room', activeMatchId);
+    const join = () => socket.emit('join-room', activeMatchId);
+    join();
+    socket.on('connect', join);
 
-    const handleReceive = (message) => setMessages((prev) => [...prev, message]);
+    const handleReceive = (message) => message.matchId === activeMatchId && setMessages((prev) => [...prev, message]);
 
     const handleTyping = ({ name, userId }) => {
       if (userId !== user?.id) {
@@ -74,10 +75,11 @@ export default function Messages() {
     socket.on('receive-message', handleReceive);
     socket.on('user-typing', handleTyping);
     return () => {
+      socket.off('connect', join);
       socket.off('receive-message', handleReceive);
       socket.off('user-typing', handleTyping);
     };
-  }, [activeMatchId, socketRef.current]);
+  }, [activeMatchId, socketRef, user?.id]);
 
 
   // (Incoming call is handled globally by GlobalCallListener)
@@ -168,7 +170,7 @@ export default function Messages() {
               return (
                 <button
                   key={match._id}
-                  onClick={() => setActiveMatchId(match._id)}
+                  onClick={() => navigate('/messages/'+match._id)}
                   className={`w-full flex items-center gap-3 p-3 text-left transition-all rounded-2xl ${isActive ? 'bg-primary-50 ring-1 ring-primary-100' : 'hover:bg-slate-50'
                     }`}
                 >

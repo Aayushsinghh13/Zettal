@@ -9,6 +9,11 @@ import { useSocket } from '../hooks/useSocket';
 export default function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const [dark,setDark]=useState(()=>localStorage.getItem('theme')==='dark');
+  useEffect(()=>{
+    document.documentElement.classList.toggle('night',dark);
+    localStorage.setItem('theme',dark?'dark':'light');
+  },[dark]);
   const socketRef = useSocket();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [notifs, setNotifs] = useState([]);
@@ -71,10 +76,11 @@ export default function Navbar() {
               <div className="w-8 h-8 rounded-lg bg-primary-600 flex items-center justify-center shadow-subtle">
                 <Zap size={18} className="text-white" />
               </div>
-              SkillSwap
+              Zettal
             </Link>
           </div>
 
+          <button aria-label="Toggle dark mode" aria-pressed={dark} onClick={()=>setDark(!dark)}>{dark?"☀ Light":"☾ Dark"}</button>
           <div className="hidden sm:flex items-center gap-6">
             <Link to="/browse" className="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">
               Browse Skills
@@ -82,7 +88,8 @@ export default function Navbar() {
             
             {user ? (
               <div className="flex items-center gap-4">
-                <Link to="/matches" className="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">
+                <Link to="/dashboard" className="block text-sm font-semibold text-primary-600">Dashboard</Link>
+              <Link to="/matches" className="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">
                   Matches
                 </Link>
                 <Link to="/messages" className="text-slate-600 hover:text-primary-600 transition-colors relative">
@@ -181,6 +188,7 @@ export default function Navbar() {
           <Link to="/browse" className="block px-3 py-2 rounded-lg text-base font-medium text-slate-900 hover:bg-slate-50">Browse Skills</Link>
           {user ? (
             <>
+              <Link to="/dashboard" className="block text-sm font-semibold text-primary-600">Dashboard</Link>
               <Link to="/matches" className="block px-3 py-2 rounded-lg text-base font-medium text-slate-900 hover:bg-slate-50">
                 Matches
               </Link>
@@ -196,6 +204,10 @@ export default function Navbar() {
           )}
         </div>
       )}
+      {user && <div className="fixed sm:hidden bottom-0 inset-x-0 bg-white border-t flex justify-around text-sm py-4 shadow-lg">
+        <Link to="/dashboard">Home</Link><Link to="/browse">Explore</Link>
+        <Link to="/matches">Matches</Link><Link to="/messages">Chat</Link><Link to="/profile">Me</Link>
+      </div>}
     </nav>
   );
 }

@@ -1,0 +1,528 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import Navbar from '../components/Navbar';
+import api from '../api/axios';
+import { updateMatchStatus } from '../api/matches';
+
+function streak(sessions) {
+  const days = new Set(sessions.map((s) => new Date(s.start).toDateString()));
+  const day = new Date();
+  if (!days.has(day.toDateString())) day.setDate(day.getDate() - 1);
+  let count = 0;
+  while (days.has(day.toDateString())) {
+    count++;
+    day.setDate(day.getDate() - 1);
+  }
+  return count;
+}
+
+export default function Dashboard() {
+  const { user } = useAuth();
+  const [data, setData] = useState(null);
+  const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [now, setNow] = useState(Date.now);
+  const [plan, setPlan] = useState(null);
+  const [tab, setTab] = useState('Overview');
+  async function refresh() {
+    try {
+      setData((await api.get('/community')).data);
+    } catch {
+      setNotice('Could not load your dashboard. Try refreshing.');
+    }
+  }
+  useEffect(() => {
+    const first = setTimeout(refresh, 0);
+    const timer = setInterval(() => setNow(Date.now()), 30000);
+    window.addEventListener('focus', refresh);
+    return () => {
+      clearTimeout(first);
+      clearInterval(timer);
+      window.removeEventListener('focus', refresh);
+    };
+  }, []);
+  async function run(path, body, form) {
+    if (busy) return;
+    setBusy(true);
+    setNotice('');
+    try {
+      if (path === 'match') await updateMatchStatus(body.id, body.status);
+      else await api.post('/community/' + path, body);
+      form?.reset();
+      await refresh();
+      setNotice('Saved');
+    } catch (err) {
+      setNotice(err.response?.data?.message || 'Could not save that change. Try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (!data)
+    return (
+      <>
+        <Navbar />
+        <p role="status" className="p-10">
+          {notice || 'Loading your dashboard…'}
+        </p>
+      </>
+    );
+  const { matches, sessions, suggestions, wanted, saved, active, credits, leaders, circles } = data;
+  const other = (m) => (m.sender._id === user.id ? m.receiver : m.sender);
+  const online = (u) => (active.includes(u._id) ? ' · Online' : '');
+  const accepted = matches.filter((m) => m.status === 'accepted');
+  const pending = matches.filter((m) => m.status === 'pending' && m.receiver._id === user.id);
+  const done = sessions.filter((s) => s.status === 'complete');
+  const score = (l) =>
+    l.postedBy.skillsOffered.some((s) =>
+      wanted.some((w) => w.toLowerCase() === s.name.toLowerCase()),
+    )
+      ? 100
+      : 50;
+  const progress =
+    [user.bio, user.location, user.skillsOffered?.length, wanted.length].filter(Boolean).length *
+    25;
+  const memberAction = (id, action) => run('member/' + id, { action });
+  const sessionAction = (s, action) => run('sessions/' + s._id, { action });
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <Navbar />
+      <main className="max-w-6xl mx-auto px-5 py-10 space-y-6 pb-28">
+        <header className="rounded-3xl bg-[#101014] text-white p-7 md:p-10">
+          <p className="text-[#ff865c] font-code text-xs tracking-widest uppercase">
+            Your exchange
+          </p>
+          <h1 className="text-4xl font-display font-black my-4">Welcome, {user.name}</h1>
+          <div className="flex gap-5 flex-wrap text-sm">
+            <span>{credits} credits</span>
+            <span>{done.length / 2} session hours</span>
+            <span>{streak(done)} day streak</span>
+            <span>
+              {done.length >= 10
+                ? 'Mentor'
+                : done.length
+                  ? 'First swap complete'
+                  : 'Ready for your first swap'}
+            </span>
+            <Link className="underline" to="/profile">
+              Profile {progress}% complete
+            </Link>
+          </div>
+        </header>
+        <div className="flex gap-2 flex-wrap">
+          {['Overview', 'Sessions', 'People', 'Groups'].map((t) => (
+            <button
+              key={t}
+              aria-pressed={tab === t}
+              className={tab === t ? 'btn-primary' : 'btn-ghost'}
+              onClick={() => {
+                setTab(t);
+                setNotice('');
+                refresh();
+              }}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+        <p role="status">{busy ? 'Saving…' : notice}</p>
+        <fieldset disabled={busy} className="dashboard grid md:grid-cols-2 gap-5 min-w-0">
+          {tab === 'Overview' && (
+            <>
+              <section>
+                <h2>Suggested swaps</h2>
+                <p>
+                  50% means you can teach their request. 100% means they also offer a skill you
+                  requested.
+                </p>
+                {suggestions
+                  .filter((l) => l.postedBy)
+                  .sort((a, b) => score(b) - score(a))
+                  .slice(0, 6)
+                  .map((l) => (
+                    <Link key={l._id} to={'/listings/' + l._id} className="block py-3 border-b">
+                      <strong>
+                        {score(l)}% · {l.postedBy.name}
+                      </strong>{' '}
+                      wants {l.skillName} →
+                    </Link>
+                  ))}
+                {!suggestions.length && (
+                  <Link to="/profile">
+                    Add your skills and a learning request to find partners →
+                  </Link>
+                )}
+                <Link className="btn-primary" to="/browse">
+                  Explore skills
+                </Link>
+              </section>
+              <section>
+                <h2>Incoming requests · {pending.length}</h2>
+                {pending.map((m) => (
+                  <div key={m._id}>
+                    <p>
+                      {m.sender.name} offers {m.skillOffered} for {m.skillWanted}
+                    </p>
+                    {['accepted', 'rejected'].map((status) => (
+                      <button
+                        className="btn-ghost"
+                        key={status}
+                        onClick={() => run('match', { id: m._id, status })}
+                      >
+                        {status === 'accepted' ? 'Accept' : 'Decline'}
+                      </button>
+                    ))}
+                  </div>
+                ))}
+                <Link to="/matches" className="underline">
+                  View all matches
+                </Link>
+                <h2>Next sessions</h2>
+                {sessions
+                  .filter((s) => s.status === 'booked' && Date.parse(s.start) + 1800000 > now)
+                  .slice(0, 3)
+                  .map((s) => (
+                    <Link key={s._id} className="block" to={'/messages/' + s.match}>
+                      {new Date(s.start).toLocaleString()} ·{' '}
+                      {Math.max(0, Math.ceil((Date.parse(s.start) - now) / 60000))} min · Open chat
+                      →
+                    </Link>
+                  ))}
+                <button className="btn-ghost" onClick={() => setTab('Sessions')}>
+                  Manage sessions
+                </button>
+              </section>
+              <section>
+                <h2>Recent conversations</h2>
+                {!accepted.length && <p>Accept a swap to start chatting.</p>}
+                {accepted.slice(0, 6).map((m) => (
+                  <Link className="block" key={m._id} to={'/messages/' + m._id}>
+                    {other(m).name}
+                    {online(other(m))} →
+                  </Link>
+                ))}
+                {data.notifications
+                  .filter((n) => !n.read)
+                  .slice(0, 4)
+                  .map((n) => (
+                    <Link className="block text-sm" key={n._id} to={n.link}>
+                      {n.message}
+                    </Link>
+                  ))}
+              </section>
+              <section>
+                <h2>Learning plan</h2>
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    setBusy(true);
+                    try {
+                      setPlan(
+                        (await api.post('/community/plan', { skill: e.currentTarget.skill.value }))
+                          .data,
+                      );
+                    } catch {
+                      setNotice('Unable to prepare a plan. Please try again later.');
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  <input
+                    className="input"
+                    name="skill"
+                    maxLength={80}
+                    placeholder="What do you want to learn?"
+                    defaultValue={wanted[0]}
+                    required
+                  />
+                  <button className="btn-ghost mt-2">Create a plan</button>
+                </form>
+                {plan && (
+                  <>
+                    <strong>{plan.ai ? 'Local AI suggestions' : 'Practice guide'}</strong>
+                    <p className="whitespace-pre-line">{plan.plan}</p>
+                  </>
+                )}
+              </section>
+              <section>
+                <h2>Community leaderboard</h2>
+                {leaders.map((l, i) => (
+                  <p key={l._id}>
+                    {i + 1}. {l.name} · {l.count} sessions
+                  </p>
+                ))}
+                {!leaders.length && <p>Complete a session to appear here.</p>}
+              </section>
+            </>
+          )}
+          {tab === 'Sessions' && (
+            <>
+              <section>
+                <h2>Plan 30 minutes</h2>
+                <p>
+                  Swap for free or spend one credit to learn. Both partners confirm after the
+                  session.
+                </p>
+                {!accepted.length ? (
+                  <Link to="/matches">Find an accepted match first →</Link>
+                ) : (
+                  <form
+                    className="space-y-3"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const f = e.currentTarget;
+                      run(
+                        'schedule',
+                        {
+                          match: f.partner.value,
+                          start: new Date(f.start.value).toISOString(),
+                          paid: f.paid.checked,
+                        },
+                        f,
+                      );
+                    }}
+                  >
+                    <select name="partner" aria-label="Partner" className="input">
+                      {accepted.map((m) => (
+                        <option key={m._id} value={m._id}>
+                          {other(m).name} · {m.skillOffered} ⇄ {m.skillWanted}
+                        </option>
+                      ))}
+                    </select>
+                    <label>
+                      Start in your local time
+                      <input required className="input" type="datetime-local" name="start" />
+                    </label>
+                    <label className="block">
+                      <input type="checkbox" name="paid" disabled={!credits} /> Pay one credit to
+                      learn
+                    </label>
+                    <button className="btn-primary">Propose session</button>
+                  </form>
+                )}
+              </section>
+              <section>
+                <h2>Your sessions</h2>
+                {sessions
+                  .filter((s) => s.status !== 'cancelled')
+                  .map((s) => {
+                    const m = accepted.find((item) => item._id === s.match);
+                    if (!m) return null;
+                    return (
+                      <article className="py-4 border-b space-y-3" key={s._id}>
+                        <strong>
+                          {other(m).name} · {s.status}
+                        </strong>
+                        <p>
+                          {new Date(s.start).toLocaleString()} ·{' '}
+                          {!s.learner
+                            ? 'Free swap'
+                            : s.teacher === user.id
+                              ? 'Earn 1 credit'
+                              : 'Spend 1 credit'}
+                        </p>
+                        {s.status === 'proposed' && s.proposer !== user.id && (
+                          <button
+                            className="btn-primary"
+                            onClick={() => sessionAction(s, 'accept')}
+                          >
+                            Accept
+                          </button>
+                        )}
+                        {s.status !== 'complete' && !s.confirmations.length && (
+                          <button className="btn-ghost" onClick={() => sessionAction(s, 'cancel')}>
+                            Cancel
+                          </button>
+                        )}
+                        {s.status === 'booked' && (
+                          <Link
+                            className="btn-primary"
+                            state={{ isInitiator: true, calleeId: other(m)._id }}
+                            to={'/call/' + m._id}
+                          >
+                            Join call
+                          </Link>
+                        )}
+                        {s.status === 'booked' &&
+                          now >= Date.parse(s.start) + 1800000 &&
+                          (s.confirmations.includes(user.id) ? (
+                            <p>Waiting for partner</p>
+                          ) : (
+                            <button
+                              className="btn-ghost"
+                              onClick={() => sessionAction(s, 'confirm')}
+                            >
+                              Confirm completion
+                            </button>
+                          ))}
+                        {s.reviews.map((r) => (
+                          <p key={r._id}>
+                            {r.stars} ★ {r.comment}
+                          </p>
+                        ))}
+                        {s.status === 'complete' &&
+                          !s.reviews.some((r) => r.author === user.id) && (
+                            <form
+                              onSubmit={(e) => {
+                                e.preventDefault();
+                                const f = e.currentTarget;
+                                run('sessions/' + s._id, {
+                                  action: 'review',
+                                  stars: Number(f.stars.value),
+                                  comment: f.comment.value,
+                                  endorse: f.endorse?.checked,
+                                });
+                              }}
+                            >
+                              <select aria-label="Stars" name="stars" className="input">
+                                {[5, 4, 3, 2, 1].map((n) => (
+                                  <option key={n} value={n}>
+                                    {n} ★
+                                  </option>
+                                ))}
+                              </select>
+                              <input
+                                className="input"
+                                name="comment"
+                                placeholder="How did it go?"
+                                maxLength={300}
+                              />
+                              {(!s.teacher || s.teacher !== user.id) && (
+                                <label className="block my-2">
+                                  <input type="checkbox" name="endorse" /> I saw this partner
+                                  demonstrate the agreed skill. Show my endorsement on their
+                                  listings.
+                                </label>
+                              )}
+                              <button className="btn-primary">Review partner</button>
+                            </form>
+                          )}
+                      </article>
+                    );
+                  })}
+              </section>
+            </>
+          )}
+          {tab === 'People' && (
+            <>
+              <section>
+                <h2>Saved profiles</h2>
+                {!saved.length && <p>Save a member from their listing.</p>}
+                {saved.map((u) => (
+                  <div key={u._id}>
+                    <strong>
+                      {u.name}
+                      {online(u)}
+                    </strong>
+                    <p>{u.skillsOffered.map((s) => s.name).join(', ')}</p>
+                    <button className="btn-ghost" onClick={() => memberAction(u._id, 'remove')}>
+                      Remove
+                    </button>
+                  </div>
+                ))}
+              </section>
+              <section>
+                <h2>Contact controls</h2>
+                {matches.map((m) => (
+                  <div key={m._id}>
+                    {other(m).name}{' '}
+                    <button
+                      className="btn-ghost"
+                      onClick={() => memberAction(other(m)._id, 'block')}
+                    >
+                      Block
+                    </button>
+                    <button
+                      className="btn-ghost"
+                      onClick={() => {
+                        const reason = window.prompt('What happened?');
+                        if (reason) run('member/' + other(m)._id, { action: 'report', reason });
+                      }}
+                    >
+                      Report
+                    </button>
+                  </div>
+                ))}
+                {data.blocked.map((id) => (
+                  <button
+                    key={id}
+                    className="btn-ghost"
+                    onClick={() => memberAction(id, 'unblock')}
+                  >
+                    Unblock …{id.slice(-6)}
+                  </button>
+                ))}
+              </section>
+            </>
+          )}
+          {tab === 'Groups' && (
+            <>
+              <section>
+                <h2>Start a study group</h2>
+                <p>Groups and posts are open to members.</p>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const f = e.currentTarget;
+                    run('circles', { topic: f.topic.value }, f);
+                  }}
+                >
+                  <input
+                    name="topic"
+                    required
+                    maxLength={80}
+                    className="input"
+                    placeholder="Group topic"
+                  />
+                  <button className="btn-primary">Create group</button>
+                </form>
+              </section>
+              {circles.map((room) => (
+                <section key={room.id}>
+                  <h2>
+                    {room.topic} · {room.count}
+                  </h2>
+                  {!room.posts ? (
+                    <button
+                      className="btn-ghost"
+                      onClick={() => run('circles', { circle: room.id })}
+                    >
+                      Join group
+                    </button>
+                  ) : (
+                    <>
+                      <div className="max-h-64 overflow-auto">
+                        {room.posts.map((post) => (
+                          <p key={post._id}>
+                            <strong>{post.name}</strong> {post.text}
+                          </p>
+                        ))}
+                      </div>
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const f = e.currentTarget;
+                          run('circles', { circle: room.id, text: f.post.value }, f);
+                        }}
+                      >
+                        <input
+                          className="input"
+                          name="post"
+                          placeholder="Share a question"
+                          required
+                          maxLength={300}
+                        />
+                        <button className="btn-primary">Post</button>
+                      </form>
+                    </>
+                  )}
+                </section>
+              ))}
+            </>
+          )}
+        </fieldset>
+      </main>
+    </div>
+  );
+}

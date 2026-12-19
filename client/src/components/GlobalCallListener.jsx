@@ -42,7 +42,7 @@ export default function GlobalCallListener() {
 
     return () => { if (cleanup) cleanup(); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [socketRef]);
 
   const answerCall = () => {
     setIncomingCall(false);
@@ -58,7 +58,7 @@ export default function GlobalCallListener() {
 
   const declineCall = () => {
     setIncomingCall(false);
-    socketRef?.current?.emit('decline-call', { to: callData.from });
+    socketRef?.current?.emit('decline-call', { matchId: callData.matchId, to: callData.from });
   };
 
   return (

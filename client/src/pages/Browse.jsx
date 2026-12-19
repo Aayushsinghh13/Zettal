@@ -6,7 +6,8 @@ import SkillCard from '../components/SkillCard';
 import EmptyState from '../components/EmptyState';
 import { getAllListings } from '../api/skills';
 
-const CATEGORIES = ['All', 'Programming', 'Design', 'Music', 'Language', 'Cooking', 'Sports', 'Other'];
+import { categories } from '../categories';
+const CATEGORIES = ['All', ...categories];
 const LEVELS = ['Any Level', 'Beginner', 'Intermediate', 'Advanced'];
 
 // Skeleton loader card
@@ -32,10 +33,14 @@ const SkeletonCard = () => (
 export default function Browse() {
   const [listings, setListings]     = useState([]);
   const [loading, setLoading]       = useState(true);
-  const [search, setSearch]         = useState('');
+  const query = new URLSearchParams(window.location.search);
+  const [search, setSearch] = useState(query.get('teach') || '');
+  const [learn, setLearn] = useState(query.get('learn') || '');
+  const [failed, setFailed] = useState(false);
+  const [limit, setLimit] = useState(12);
   const [category, setCategory]     = useState('All');
   const [level, setLevel]           = useState('Any Level');
-  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState(search);
   const [showFilters, setShowFilters] = useState(false);
 
   // Debounce search
@@ -46,31 +51,36 @@ export default function Browse() {
 
   // Fetch listings whenever filters change
   useEffect(() => {
+    let active = true;
     const fetchListings = async () => {
       setLoading(true);
       try {
-        const params = {};
+        const params = {learn, limit};
         if (debouncedSearch) params.skill = debouncedSearch;
         if (category !== 'All') params.category = category;
         if (level !== 'Any Level') params.proficiencyWanted = level;
         const res = await getAllListings(params);
+        if (!active) return;
+        setFailed(false);
         setListings(Array.isArray(res.data) ? res.data : res.data.data || []);
       } catch (err) {
+        if (active) setFailed(true);
         console.error('Failed to fetch listings:', err);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
     fetchListings();
-  }, [debouncedSearch, category, level]);
+    return () => { active = false; };
+  }, [debouncedSearch, category, level, learn, limit]);
 
   const clearFilters = () => {
     setSearch('');
-    setCategory('All');
+    setLearn(''); setCategory('All');
     setLevel('Any Level');
   };
 
-  const hasFilters = search || category !== 'All' || level !== 'Any Level';
+  const hasFilters = learn || search || category !== 'All' || level !== 'Any Level';
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans">
@@ -81,9 +91,10 @@ export default function Browse() {
         {/* ── Page Header ─────────────────────────────────────── */}
         <div className="mb-10">
           <h1 className="text-4xl font-extrabold text-slate-900 tracking-tight mb-3">Discover Skills</h1>
-          <p className="text-lg text-slate-600 font-medium">Find what you want to learn from our community of experts.</p>
+          <p className="text-lg text-slate-600 font-medium">Find people who want to learn a skill you teach.</p>
         </div>
 
+        <input className="input mb-3" placeholder="I want to learn…" aria-label="I want to learn" value={learn} onChange={e=>setLearn(e.target.value)} />
         {/* ── Search + Filter Row ──────────────────────────────── */}
         <div className="mb-8 flex flex-col sm:flex-row gap-3">
           {/* Search bar */}
@@ -93,7 +104,7 @@ export default function Browse() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by skill name… (e.g. Guitar, Python)"
+              placeholder="I can teach…"
               className="w-full pl-12 pr-10 py-3.5 rounded-xl bg-white border border-slate-200/80 text-slate-900 font-medium placeholder:text-slate-400 placeholder:font-normal shadow-sm transition-all focus:outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500"
             />
             <AnimatePresence>
@@ -107,6 +118,7 @@ export default function Browse() {
                 </motion.button>
               )}
             </AnimatePresence>
+            {listings.length === limit && limit < 100 && <button className="btn-ghost" onClick={()=>setLimit(Math.min(limit+12,100))}>Show more</button>}
           </div>
 
           {/* Filters toggle (mobile) */}
@@ -184,7 +196,7 @@ export default function Browse() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {Array.from({ length: 8 }).map((_, i) => <SkeletonCard key={i} />)}
           </div>
-        ) : listings.length === 0 ? (
+        ) : failed ? <p role="alert">Couldn’t load listings. Please try again.</p> : listings.length === 0 ? (
           <div className="py-10">
             <EmptyState
               icon={<Sparkles size={32} />}

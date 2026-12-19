@@ -1,18 +1,20 @@
+import { MotionConfig } from 'framer-motion';
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { SocketProvider } from './context/SocketContext';
 import ProtectedRoute from './components/ProtectedRoute';
 
 // Pages (lazy imports keep the initial bundle small)
-import Landing from './pages/Landing';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import Browse from './pages/Browse';
-import ListingDetail from './pages/ListingDetail';
-import Profile from './pages/Profile';
-import Matches from './pages/Matches';
-import Messages from './pages/Messages';
-import VideoCall from './pages/VideoCall';
+const Landing = lazy(() => import('./pages/Landing'));
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const Browse = lazy(() => import('./pages/Browse'));
+const ListingDetail = lazy(() => import('./pages/ListingDetail'));
+const Profile = lazy(() => import('./pages/Profile'));
+const Matches = lazy(() => import('./pages/Matches'));
+const Messages = lazy(() => import('./pages/Messages'));
+const VideoCall = lazy(() => import('./pages/VideoCall'));
 import GlobalCallListener from './components/GlobalCallListener';
 
 // -----------------------------------------------------------------
@@ -21,13 +23,14 @@ import GlobalCallListener from './components/GlobalCallListener';
 // BrowserRouter enables history-based navigation (real URLs like
 // /browse instead of /#/browse).
 // -----------------------------------------------------------------
+const Dashboard = lazy(() => import('./pages/Dashboard'));
 function App() {
   return (
-    <AuthProvider>
+    <MotionConfig reducedMotion="user"><AuthProvider>
       <BrowserRouter>
         <SocketProvider>
           <GlobalCallListener />
-          <Routes>
+          <Suspense fallback={<p role="status" className="p-10">Loading…</p>}><Routes>
             {/* Public routes */}
             <Route path="/" element={<Landing />} />
             <Route path="/login" element={<Login />} />
@@ -35,6 +38,7 @@ function App() {
             <Route path="/browse" element={<Browse />} />
             <Route path="/listings/:id" element={<ListingDetail />} />
 
+            <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
             {/* Protected routes — require login */}
             <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
             <Route path="/matches" element={<ProtectedRoute><Matches /></ProtectedRoute>} />
@@ -44,10 +48,10 @@ function App() {
 
             {/* Fallback */}
             <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+          </Routes></Suspense>
         </SocketProvider>
       </BrowserRouter>
-    </AuthProvider>
+    </AuthProvider></MotionConfig>
   );
 }
 
