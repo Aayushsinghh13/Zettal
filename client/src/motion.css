@@ -1,0 +1,67 @@
+/* Both cards use the same local origin so they can exchange places. */
+.swap-art { --left-card:translate(53px,84px) rotate(-12deg); --right-card:translate(292px,81px) rotate(12deg) }
+.coding-card,.music-card { transform-origin:122px 158px }
+.coding-card,.reversed .music-card { transform:var(--left-card) }
+.music-card,.reversed .coding-card { transform:var(--right-card) }
+.swap-seal { transform:translate(294px,240px) }
+.reversed .swap-seal { transform:translate(294px,240px) rotate(180deg) }
+.finder.reversed button[type=button] svg { transform:rotate(180deg) }
+
+@media (prefers-reduced-motion:no-preference){
+  @keyframes arrive {
+    from { opacity:0; transform:translateY(15px) }
+    to { opacity:1; transform:translateY(0) }
+  }
+  @keyframes deal {
+    from { opacity:0; transform:translateY(30px) scale(.84) rotate(-7deg) }
+    72% { opacity:1; transform:translateY(-4px) scale(1.015) rotate(1deg) }
+    to { transform:none }
+  }
+  @keyframes drift {
+    0%,100% { transform:translateY(0) rotate(0) }
+    50% { transform:translateY(-8px) rotate(1.8deg) }
+  }
+  @keyframes star-pulse { 0%,100% {opacity:1} 50% {opacity:.35} }
+  @keyframes orbit-travel { to {stroke-dashoffset:-60} }
+  @keyframes fill-progress { from { transform:scaleX(0) } }
+  .spotlight>div>* , .finder, .quick, .welcome, .metrics>div, .dashboard>section {
+    animation:arrive .55s cubic-bezier(.2,.75,.25,1) backwards
+  }
+  .spotlight h1,.metrics>div:nth-child(1),.dashboard>section:nth-child(2){animation-delay:.06s}
+  .spotlight .intro,.metrics>div:nth-child(2),.dashboard>section:nth-child(3){animation-delay:.12s}
+  .spotlight .hero-links,.metrics>div:nth-child(3),.dashboard>section:nth-child(4){animation-delay:.18s}
+  .finder,.dashboard>section:nth-child(5){animation-delay:.24s}
+  .quick {animation-delay:.31s}
+  .swap-art { animation:deal .85s .08s cubic-bezier(.2,.75,.25,1) backwards }
+  .coding-card,.music-card { transition:transform .65s cubic-bezier(.58,-.12,.27,1.1) }
+  .float-card { transform-origin:122px 158px; animation:drift 3.9s .95s ease-in-out 1 }
+  .music-card .float-card { animation-direction:reverse; animation-duration:3s }
+  .glint { animation:star-pulse 1.55s ease-in-out 3 }
+  .glint:nth-of-type(even) { animation-delay:.25s }
+  .orbit { animation:orbit-travel 4.5s linear }
+  .swap-seal,.finder button[type=button] svg { transition:transform .62s cubic-bezier(.35,-.3,.26,1.35) }
+  .swap-seal circle:last-of-type {transition:fill .2s}
+  .swap-art:hover .swap-seal circle:last-of-type {fill:#fff9ec}
+  .finder button,.quick a,.metrics>div,.steps svg,.dashboard h2 svg,.studio a svg,.btn-ghost,.btn-primary {
+    transition:transform .22s ease,background-color .22s ease,box-shadow .22s ease
+  }
+  .studio a:hover svg {transform:translate(2px,-2px)}
+  .finder button:active,.ink-button:active,.btn-ghost:active,.btn-primary:active {transform:scale(.96)}
+  .welcome a span span {transform-origin:left; animation:fill-progress .8s .3s ease-out backwards}
+  .dash-tabs button {position:relative;border-bottom:3px solid transparent}
+  .dash-tabs button::after {
+    content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;
+    background:#f05c2c;transform:scaleX(0);transition:transform .26s ease
+  }
+  .dash-tabs button[aria-pressed=true]::after {transform:scaleX(1)}
+  @media (hover:hover){
+    .quick a:hover,.metrics>div:hover {transform:translateY(-4px)}
+    .steps article:hover svg,.dashboard section:hover h2 svg {transform:rotate(-8deg) scale(1.08)}
+    .swap-art:hover .float-card {animation:drift 2.5s ease-in-out infinite}
+    .swap-art:hover .music-card .float-card {animation-delay:-1.25s}
+  }
+}
+
+@media (prefers-reduced-motion:reduce){
+  .swap-art *, .finder * {transition:none!important}
+}

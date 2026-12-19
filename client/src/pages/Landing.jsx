@@ -1,3 +1,5 @@
+import SwapArt from '../components/SwapArt';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, ArrowRight, ArrowLeftRight, Search, MessagesSquare, Video, Sparkles, Plus } from 'lucide-react';
@@ -17,6 +19,13 @@ export default function Landing(){
   const navigate=useNavigate();
   const [teach,setTeach]=useState('React');
   const [learn,setLearn]=useState('Guitar');
+  const reduce = useReducedMotion();
+  const [reversed,setReversed]=useState(false);
+  function swap(){
+    setTeach(learn);
+    setLearn(teach);
+    setReversed(value=>!value);
+  }
   return <div className="studio">
     <header className="studio-nav wrap">
       <Link to="/" className="wordmark"><ArrowLeftRight/>Zettal</Link>
@@ -32,12 +41,12 @@ export default function Landing(){
             <p className="intro">Teach what you know. Learn what you love. Find a partner for a one-on-one skill swap, free of charge.</p>
             <div className="hero-links"><Link className="ink-button" to="/browse">Explore skills <ArrowUpRight size={19}/></Link><a href="#how">How it works <ArrowRight size={17}/></a></div>
           </div>
-          <img src="/swap.svg" alt="Illustrated skill cards showing a swap between coding and guitar" width="590" height="468"/>
+          <SwapArt reversed={reversed} onSwap={swap}/>
         </section>
-        <form className="finder" onSubmit={e=>{e.preventDefault();navigate('/browse?'+new URLSearchParams({teach:teach.trim(),learn:learn.trim()}))}}>
+        <form className={reversed?'finder reversed':'finder'} onSubmit={e=>{e.preventDefault();navigate('/browse?'+new URLSearchParams({teach:teach.trim(),learn:learn.trim()}))}}>
           <datalist id="skills">{skills.map(s=><option key={s}>{s}</option>)}</datalist>
           <label>I can teach<input list="skills" value={teach} placeholder="Any skill" onChange={e=>setTeach(e.target.value)} onFocus={e=>e.target.select()}/></label>
-          <button type="button" aria-label="Switch skills" onClick={()=>{setTeach(learn);setLearn(teach)}}><ArrowLeftRight size={20}/></button>
+          <button type="button" aria-label="Switch skills" onClick={swap}><ArrowLeftRight size={20}/></button>
           <label>I want to learn<input list="skills" value={learn} placeholder="Any skill" onChange={e=>setLearn(e.target.value)} onFocus={e=>e.target.select()}/></label>
           <button className="ink-button"><Search size={19}/> Find my match</button>
         </form>
@@ -45,7 +54,7 @@ export default function Landing(){
       </div>
       <section id="how"><div className="wrap">
         <p className="eyebrow">How it works</p><h2>Your first swap in three steps</h2>
-        <div className="steps">{steps.map(([Icon,title,copy],i)=><article key={title}><Icon/><small>0{i+1}</small><h3>{title}</h3><p>{copy}</p></article>)}</div>
+        <div className="steps">{steps.map(([Icon,title,copy],i)=><motion.article key={title} initial={reduce ? false : {opacity:0,y:22}} whileInView={{opacity:1,y:0}} viewport={{once:true,amount:0.15}} transition={{duration:0.48,delay:i*0.08}}><Icon/><small>0{i+1}</small><h3>{title}</h3><p>{copy}</p></motion.article>)}</div>
       </div></section>
       <SkillShowcase/>
     </main>
